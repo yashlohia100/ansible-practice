@@ -1,0 +1,7 @@
+services:
+  ansible:
+    build: .
+    # volumes:
+    #   - .:/ansible:ro # Not working because permissions for ansible.cfg was getting overridden
+    # command: ansible --version
+    command: ansible-playbook deploy_docker.yaml

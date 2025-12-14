@@ -1,0 +1,29 @@
+services:
+  node_backend:
+    # build: .
+    image: yashlohia4way/node_databases:v1
+    ports:
+      - '8080:8080'
+    # volumes:
+    #   - './:/nodeapp'
+    #   - '/nodeapp/node_modules'
+    environment:
+      MONGODB_USER: jack
+      MONGODB_PASS: secretpass
+      MONGODB_HOST: mongo_database
+      POSTGRES_USER: postgres
+      POSTGRES_PASS: secretpass
+      POSTGRES_HOST: postgres_database
+      REDIS_HOST: redis_database
+    restart: always
+  mongo_database:
+    image: mongo
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: jack
+      MONGO_INITDB_ROOT_PASSWORD: secretpass
+  postgres_database:
+    image: postgres
+    environment:
+      POSTGRES_PASSWORD: secretpass
+  redis_database:
+    image: redis

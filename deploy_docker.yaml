@@ -1,0 +1,70 @@
+---
+- name: Install docker and docker-compose
+  hosts: docker_server
+  become: yes
+  tasks:
+    - name: Install docker
+      yum:
+        name: docker
+        update_cache: yes
+
+    - name: Create docker CLI plugins directory
+      ansible.builtin.file:
+        path: /usr/local/lib/docker/cli-plugins
+        state: directory
+        mode: '0755'
+
+    - name: Install docker compose plugin
+      ansible.builtin.get_url:
+        url: https://github.com/docker/compose/releases/latest/download/docker-compose-linux-{{lookup('pipe', 'uname -m')}}
+        dest: /usr/local/lib/docker/cli-plugins/docker-compose
+        mode: '+x'
+
+    - name: Start docker daemon
+      ansible.builtin.systemd_service:
+        name: docker
+        state: started
+
+# - name: Add ec2-user to docker group
+#   hosts: docker_server
+#   become: yes
+#   tasks:
+#     - name: Add ec2-user to docker group
+#       ansible.builtin.user:
+#         name: ec2-user
+#         groups: docker
+#         append: true
+
+#     - name: Reconnect to server session
+#       meta: reset_connection
+
+- name: Add new linux user
+  hosts: docker_server
+  become: yes
+  tasks:
+    - name: Add new linux user
+      ansible.builtin.user:
+        name: jane
+        groups: adm,docker
+
+- name: Start docker containers
+  hosts: docker_server
+  become: yes
+  become_user: jane
+  vars_files:
+    - project_vars
+  tasks:
+    - name: Copy docker-compose
+      ansible.builtin.copy:
+        src: nodejs_docker_compose/compose.yaml
+        dest: ~/
+
+    - name: Docker login
+      community.docker.docker_login:
+        username: yashlohia4way
+        password: '{{docker_password}}'
+
+    - name: Start containers from compose
+      community.docker.docker_compose_v2:
+        project_src: ~/
+        state: present
